@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PentaYuki — Lê Đăng Khoa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Noto+Sans+JP:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #06060e;
+    --bg2:      #0d0d1a;
+    --surface:  #111126;
+    --border:   rgba(140,100,255,0.18);
+    --glow:     #8b5cf6;
+    --accent:   #a78bfa;
+    --accent2:  #38bdf8;
+    --text:     #e2e0f0;
+    --muted:    #6b6888;
+    --red:      #f43f5e;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 15px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0.5;
+  }
+
+  /* ── AMBIENT GLOW ── */
+  .glow-orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .glow-orb-1 { width: 600px; height: 600px; top: -200px; left: -100px; background: rgba(139,92,246,0.12); }
+  .glow-orb-2 { width: 400px; height: 400px; bottom: 10%; right: -100px; background: rgba(56,189,248,0.08); }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 860px; margin: 0 auto; padding: 0 28px; position: relative; z-index: 1; }
+
+  /* ── HEADER / HERO ── */
+  header {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 80px 0 60px;
+    position: relative;
+  }
+
+  .hero-inner {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 48px;
+    align-items: center;
+    width: 100%;
+  }
+
+  /* Pentagon avatar */
+  .avatar-wrap {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    flex-shrink: 0;
+  }
+  .avatar-pentagon {
+    width: 200px; height: 200px;
+    clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);
+    background: var(--surface);
+    border: none;
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.4s ease;
+  }
+  .avatar-pentagon:hover { transform: scale(1.04) rotate(3deg); }
+  .avatar-pentagon img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+    opacity: 0.9;
+  }
+  .avatar-placeholder {
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: linear-gradient(145deg, #1a1a3e, #0d0d1a);
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    gap: 8px;
+    text-align: center;
+    padding: 20px;
+  }
+  .avatar-placeholder svg { opacity: 0.4; }
+
+  /* Pentagon ring glow */
+  .avatar-ring {
+    position: absolute; inset: -8px;
+    clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);
+    background: linear-gradient(135deg, var(--glow), var(--accent2));
+    z-index: -1;
+    animation: ring-pulse 3s ease-in-out infinite;
+  }
+  @keyframes ring-pulse {
+    0%, 100% { opacity: 0.5; }
+    50%       { opacity: 1; }
+  }
+
+  /* Pentagon label */
+  .penta-label {
+    position: absolute;
+    bottom: -28px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--accent);
+    white-space: nowrap;
+    text-transform: uppercase;
+  }
+
+  /* Hero text */
+  .hero-text { }
+  .hero-tag {
+    font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .hero-tag::before {
+    content: ''; display: block;
+    width: 24px; height: 1px; background: var(--accent);
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+  h1 .name-vn { color: var(--text); }
+  h1 .name-alias {
+    color: var(--accent);
+    text-shadow: 0 0 40px rgba(139,92,246,0.5);
+  }
+
+  .hero-jp {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 13px; font-weight: 300;
+    color: var(--muted); letter-spacing: 0.12em;
+    margin-bottom: 20px;
+  }
+
+  .hero-desc {
+    font-size: 14px; color: rgba(226,224,240,0.7);
+    max-width: 480px;
+    border-left: 2px solid var(--border);
+    padding-left: 16px;
+    margin-bottom: 28px;
+    font-style: italic;
+  }
+
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge {
+    font-size: 11px; letter-spacing: 0.1em;
+    padding: 4px 12px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--muted);
+    background: rgba(139,92,246,0.05);
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .badge:hover { border-color: var(--accent); color: var(--accent); }
+  .badge.primary {
+    border-color: rgba(139,92,246,0.5);
+    color: var(--accent);
+    background: rgba(139,92,246,0.1);
+  }
+
+  /* ── SCROLL INDICATOR ── */
+  .scroll-hint {
+    position: absolute; bottom: 32px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    color: var(--muted); font-size: 10px; letter-spacing: 0.2em;
+  }
+  .scroll-dot {
+    width: 1px; height: 48px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+    animation: scroll-anim 2s ease infinite;
+  }
+  @keyframes scroll-anim {
+    0%   { opacity: 0; transform: scaleY(0); transform-origin: top; }
+    50%  { opacity: 1; transform: scaleY(1); }
+    100% { opacity: 0; transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  /* ── SECTION COMMON ── */
+  section { padding: 80px 0; border-top: 1px solid var(--border); }
+
+  .section-tag {
+    font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 12px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-tag::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(to right, var(--border), transparent);
+  }
+
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    font-weight: 700; letter-spacing: -0.01em;
+    margin-bottom: 40px;
+  }
+  h2 span { color: var(--accent); }
+
+  /* ── PRODUCTS ── */
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 2px;
+  }
+
+  .product-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.25s, transform 0.25s;
+    cursor: default;
+  }
+  .product-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(139,92,246,0.05), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .product-card:hover { border-color: rgba(139,92,246,0.4); transform: translateY(-2px); }
+  .product-card:hover::before { opacity: 1; }
+
+  .product-icon {
+    font-size: 24px; margin-bottom: 14px;
+    display: block;
+  }
+  .product-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.05rem; font-weight: 700;
+    margin-bottom: 6px; color: var(--text);
+    letter-spacing: 0.02em;
+  }
+  .product-stack {
+    font-size: 10px; letter-spacing: 0.15em;
+    color: var(--accent2); text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .product-desc {
+    font-size: 13px; color: rgba(226,224,240,0.6);
+    line-height: 1.6;
+  }
+  .product-corner {
+    position: absolute; top: 16px; right: 20px;
+    font-size: 10px; color: var(--muted); letter-spacing: 0.1em;
+  }
+
+  /* ── SKILLS ── */
+  .skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+
+  .skill-block { }
+  .skill-category {
+    font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .skill-category::before {
+    content: '▶'; font-size: 7px;
+  }
+  .skill-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .skill-tag {
+    font-size: 12px; padding: 3px 10px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 2px;
+    color: rgba(226,224,240,0.75);
+    letter-spacing: 0.05em;
+    transition: all 0.2s;
+  }
+  .skill-tag:hover {
+    background: rgba(139,92,246,0.12);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ── JOURNEY ── */
+  .journey { display: flex; flex-direction: column; gap: 0; }
+  .journey-item {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: 28px;
+    padding: 28px 0;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+  .journey-year {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem; font-weight: 800;
+    color: var(--accent); letter-spacing: -0.02em;
+    padding-top: 2px;
+  }
+  .journey-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600; font-size: 0.95rem;
+    margin-bottom: 6px; color: var(--text);
+  }
+  .journey-sub { font-size: 12px; color: var(--muted); }
+
+  /* ── CONTACT ── */
+  .contact-row {
+    display: flex; flex-wrap: wrap; gap: 16px;
+    margin-top: 28px;
+  }
+  .contact-link {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; color: var(--muted);
+    text-decoration: none;
+    border: 1px solid var(--border);
+    padding: 10px 18px;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+  .contact-link:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(139,92,246,0.08);
+  }
+  .contact-link svg { flex-shrink: 0; }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 40px 0;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 12px;
+  }
+  .footer-sig {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 12px; color: var(--muted); letter-spacing: 0.1em;
+  }
+  .footer-year { font-size: 11px; color: var(--muted); }
+
+  /* ── PENTAGON DECO ── */
+  .penta-deco {
+    position: fixed; right: 32px; top: 50%;
+    transform: translateY(-50%);
+    opacity: 0.06; pointer-events: none;
+    z-index: 0;
+  }
+  .penta-deco svg { animation: spin-slow 60s linear infinite; }
+  @keyframes spin-slow { to { transform: rotate(360deg); } }
+
+  /* ── CURSOR LINE ── */
+  .cursor-line {
+    display: inline-block;
+    width: 2px; height: 1em;
+    background: var(--accent);
+    margin-left: 4px;
+    vertical-align: middle;
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ── FADE IN ── */
+  .fade-in {
+    opacity: 0; transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    .hero-inner { grid-template-columns: 1fr; text-align: center; }
+    .hero-inner .avatar-wrap { justify-self: center; }
+    .hero-tag { justify-content: center; }
+    .hero-desc { text-align: left; }
+    .products-grid { grid-template-columns: 1fr; }
+    .skills-grid { grid-template-columns: 1fr 1fr; }
+    .penta-deco { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Ambient glow -->
+<div class="glow-orb glow-orb-1"></div>
+<div class="glow-orb glow-orb-2"></div>
+
+<!-- Pentagon deco -->
+<div class="penta-deco">
+  <svg width="300" height="300" viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="150,10 290,114 236,284 64,284 10,114" stroke="#8b5cf6" stroke-width="1" fill="none"/>
+    <polygon points="150,40 268,130 224,260 76,260 32,130" stroke="#8b5cf6" stroke-width="0.5" fill="none"/>
+    <polygon points="150,70 246,146 212,236 88,236 54,146" stroke="#8b5cf6" stroke-width="0.3" fill="none"/>
+  </svg>
+</div>
+
+<!-- ══ HERO ══ -->
+<header>
+  <div class="container">
+    <div class="hero-inner">
+
+      <!-- Left: Text -->
+      <div class="hero-text fade-in">
+        <div class="hero-tag">Portfolio · 2025</div>
+
+        <h1>
+          <div class="name-vn">Lê Đăng Khoa</div>
+          <div class="name-alias">Yato<span class="cursor-line"></span></div>
+        </h1>
+
+        <div class="hero-jp">独学エンジニア · ベトナム · AI Systems Builder</div>
+
+        <p class="hero-desc">
+          Factory floor → Full-stack AI developer.<br>
+          I build things end-to-end — voice interfaces, AI backends, iOS apps, desktop launchers. Everything connected.
+        </p>
+
+        <div class="badges">
+          <span class="badge primary">🇻🇳 Ho Chi Minh City</span>
+          <span class="badge primary">🗾 日本語 N3→N2</span>
+          <span class="badge">AI Integration</span>
+          <span class="badge">Bridge SE</span>
+          <span class="badge">Open to Work</span>
+        </div>
+      </div>
+
+      <!-- Right: Avatar -->
+      <div class="avatar-wrap fade-in" style="transition-delay:0.2s">
+        <div class="avatar-ring"></div>
+        <div class="avatar-pentagon" title="Add your photo here">
+          <!--
+            ★ CÁCH THÊM ẢNH:
+            Thay thẻ avatar-placeholder bên dưới bằng:
+            <img src="your-photo.jpg" alt="Lê Đăng Khoa">
+          -->
+          <img src="avatar.png" alt="Lê Đăng Khoa">
+        </div>
+        <div class="penta-label">PentaYuki</div>
+      </div>
+
+    </div><!-- /hero-inner -->
+
+    <div class="scroll-hint">
+      <span>scroll</span>
+      <div class="scroll-dot"></div>
+    </div>
+  </div>
+</header>
+
+<!-- ══ PRODUCTS ══ -->
+<section id="products">
+  <div class="container">
+    <div class="section-tag fade-in">Projects</div>
+    <h2 class="fade-in">The <span>Penta</span> Ecosystem</h2>
+
+    <div class="products-grid">
+
+      <div class="product-card fade-in">
+        <span class="product-icon">🎙️</span>
+        <div class="product-corner">macOS · iOS · Win</div>
+        <div class="product-name">pentaKURUMI</div>
+        <div class="product-stack">Python · FastAPI · WebSocket · Ollama</div>
+        <div class="product-desc">
+          Personal AI assistant "Yuki" — Hormone System v2 simulating 7 neurotransmitters, STT→LLM→TTS pipeline, Gmail/Calendar integration, smart home control. She wakes up when called by name.
+        </div>
+      </div>
+
+      <div class="product-card fade-in" style="transition-delay:0.08s">
+        <span class="product-icon">📱</span>
+        <div class="product-corner">iOS · SwiftUI</div>
+        <div class="product-name">PentaCommand</div>
+        <div class="product-stack">Swift · AVFoundation · WebSocket · Tailscale</div>
+        <div class="product-desc">
+          Voice command iOS app with pentagon UI, wake-word detection, silence detection state machine, and Ollama-based command parsing via Tailscale VPN.
+        </div>
+      </div>
+
+      <div class="product-card fade-in" style="transition-delay:0.12s">
+        <span class="product-icon">🏫</span>
+        <div class="product-corner">Web · Live</div>
+        <div class="product-name">Penta School</div>
+        <div class="product-stack">Next.js · TypeScript · Supabase · KaTeX</div>
+        <div class="product-desc">
+          LMS platform with canvas editor (Fabric.js), KaTeX math rendering, K12 exam engine with auto-grading, MCQ/TF/SAQ types.
+        </div>
+      </div>
+
+      <div class="product-card fade-in" style="transition-delay:0.16s">
+        <span class="product-icon">🖥️</span>
+        <div class="product-corner">Windows · PySide6</div>
+        <div class="product-name">PentakuruV4</div>
+        <div class="product-stack">Python · PySide6 · Cloudflare · PowerShell</div>
+        <div class="product-desc">
+          Radial pentagon launcher + AI agent. Four-mode smart search, demo recorder, remote PowerShell bridge via Cloudflare tunnel.
+        </div>
+      </div>
+
+      <div class="product-card fade-in" style="transition-delay:0.20s">
+        <span class="product-icon">🛒</span>
+        <div class="product-corner">Mobile · Local mesh</div>
+        <div class="product-name">PentaMarket</div>
+        <div class="product-stack">React Native · BLE · WebRTC · SQLite</div>
+        <div class="product-desc">
+          P2P offline-first marketplace using BLE discovery + WebRTC data channels. No centralized server required — built for Vietnamese traditional markets.
+        </div>
+      </div>
+
+      <div class="product-card fade-in" style="transition-delay:0.24s">
+        <span class="product-icon">🧬</span>
+        <div class="product-corner">AI · Biology-inspired</div>
+        <div class="product-name">Hormone System v2</div>
+        <div class="product-stack">Python · Redis · sentence-transformers · OpenCV</div>
+        <div class="product-desc">
+          Biological emotion model — 7 neurotransmitters with real-time decay, antagonism, temperament scaling. Yuki's Cortisol spikes when overloaded. The numbers are real.
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══ SKILLS ══ -->
+<section id="skills">
+  <div class="container">
+    <div class="section-tag fade-in">Tech Stack</div>
+    <h2 class="fade-in">What I <span>Actually Build</span> With</h2>
+
+    <div class="skills-grid fade-in">
+
+      <div class="skill-block">
+        <div class="skill-category">AI / ML</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Ollama</span>
+          <span class="skill-tag">LLM Integration</span>
+          <span class="skill-tag">TTS / STT</span>
+          <span class="skill-tag">Gemma</span>
+          <span class="skill-tag">sentence-transformers</span>
+          <span class="skill-tag">OpenCV</span>
+        </div>
+      </div>
+
+      <div class="skill-block">
+        <div class="skill-category">Backend</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Python</span>
+          <span class="skill-tag">FastAPI</span>
+          <span class="skill-tag">WebSocket</span>
+          <span class="skill-tag">Redis</span>
+          <span class="skill-tag">Prisma</span>
+          <span class="skill-tag">PostgreSQL</span>
+        </div>
+      </div>
+
+      <div class="skill-block">
+        <div class="skill-category">Frontend</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Next.js</span>
+          <span class="skill-tag">TypeScript</span>
+          <span class="skill-tag">React</span>
+          <span class="skill-tag">TailwindCSS</span>
+          <span class="skill-tag">Fabric.js</span>
+          <span class="skill-tag">KaTeX</span>
+        </div>
+      </div>
+
+      <div class="skill-block">
+        <div class="skill-category">Mobile</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Swift</span>
+          <span class="skill-tag">SwiftUI</span>
+          <span class="skill-tag">AVFoundation</span>
+          <span class="skill-tag">React Native</span>
+          <span class="skill-tag">BLE</span>
+          <span class="skill-tag">WebRTC</span>
+        </div>
+      </div>
+
+      <div class="skill-block">
+        <div class="skill-category">Infrastructure</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Vercel</span>
+          <span class="skill-tag">Supabase</span>
+          <span class="skill-tag">Tailscale VPN</span>
+          <span class="skill-tag">Docker</span>
+          <span class="skill-tag">Home Assistant</span>
+          <span class="skill-tag">Cloudflare</span>
+        </div>
+      </div>
+
+      <div class="skill-block">
+        <div class="skill-category">Languages</div>
+        <div class="skill-tags">
+          <span class="skill-tag">🇻🇳 Vietnamese</span>
+          <span class="skill-tag">🇺🇸 English</span>
+          <span class="skill-tag">🇯🇵 日本語 N3→N2</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══ JOURNEY ══ -->
+<section id="journey">
+  <div class="container">
+    <div class="section-tag fade-in">Background</div>
+    <h2 class="fade-in">The <span>Journey</span></h2>
+
+    <div class="journey fade-in">
+
+      <div class="journey-item">
+        <div class="journey-year">2026</div>
+        <div>
+          <div class="journey-title">Building the Penta Ecosystem</div>
+          <div class="journey-sub">JLPT N2 preparation · AI Integration Engineer / Bridge SE targeting · Gemma 4 local JLPT study system</div>
+        </div>
+      </div>
+
+      <div class="journey-item">
+        <div class="journey-year">2024–25</div>
+        <div>
+          <div class="journey-title">Full AI System Developer — Self</div>
+          <div class="journey-sub">pentaKURUMI hormone system · PentaCommand iOS · Penta School LMS · Mac Mini 24/7 server stack</div>
+        </div>
+      </div>
+
+      <div class="journey-item">
+        <div class="journey-year">2022–24</div>
+        <div>
+          <div class="journey-title">Self-taught → Full Stack</div>
+          <div class="journey-sub">Taught myself Python, TypeScript, Swift, React. First production apps. No bootcamp, no roadmap.</div>
+        </div>
+      </div>
+
+      <div class="journey-item">
+        <div class="journey-year">20XX</div>
+        <div>
+          <div class="journey-title">Factory Worker — Japan 🇯🇵</div>
+          <div class="journey-sub">Manufacturing · Learned Japanese on the floor · Decided to change everything</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══ CONTACT ══ -->
+<section id="contact">
+  <div class="container">
+    <div class="section-tag fade-in">Contact</div>
+    <h2 class="fade-in">Let's <span>Talk</span></h2>
+
+    <p class="fade-in" style="color:rgba(226,224,240,0.6); max-width:480px; margin-bottom: 0;">
+      Open to Bridge SE and AI Integration Engineer roles at Japanese tech companies in HCMC. Also open to freelance AI systems work.
+    </p>
+
+    <div class="contact-row fade-in">
+
+      <a href="mailto:gooleseswsq1@gmail.com" class="contact-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="2" y="4" width="20" height="16" rx="2"/>
+          <path d="m2 7 10 7 10-7"/>
+        </svg>
+        gooleseswsq1@gmail.com
+      </a>
+
+      <a href="https://github.com/PentaYuki" target="_blank" class="contact-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/>
+        </svg>
+        github.com/PentaYuki
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="container" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; width:100%;">
+    <div class="footer-sig">Lê Đăng Khoa · PentaYuki · ペンタユキ</div>
+    <div class="footer-year">Built from scratch · 2025</div>
+  </div>
+</footer>
+
+<script>
+  // Fade-in on scroll
+  const observer = new IntersectionObserver(
+    entries => entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+    }),
+    { threshold: 0.12 }
+  );
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // Stagger product cards
+  document.querySelectorAll('.product-card.fade-in').forEach((el, i) => {
+    el.style.transitionDelay = (i * 0.07) + 's';
+  });
+</script>
+</body>
+</html>
